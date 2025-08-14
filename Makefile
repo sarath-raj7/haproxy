@@ -63,6 +63,7 @@
 #   USE_LIBATOMIC           : force to link with/without libatomic. Automatic.
 #   USE_PTHREAD_EMULATION   : replace pthread's rwlocks with ours
 #   USE_SHM_OPEN            : use shm_open() for features that can make use of shared memory
+#   USE_OTEL                : enable opentelemetry filter
 #
 # Options can be forced by specifying "USE_xxx=1" or can be disabled by using
 # "USE_xxx=" (empty string). The list of enabled and disabled options for a
@@ -345,7 +346,7 @@ use_opts = USE_EPOLL USE_KQUEUE USE_NETFILTER USE_POLL                        \
            USE_WURFL USE_OBSOLETE_LINKER USE_PRCTL USE_PROCCTL                \
            USE_THREAD_DUMP USE_EVPORTS USE_OT USE_QUIC USE_PROMEX             \
            USE_MEMORY_PROFILING USE_SHM_OPEN                                  \
-           USE_STATIC_PCRE USE_STATIC_PCRE2                                   \
+           USE_STATIC_PCRE USE_STATIC_PCRE2 USE_OTEL                          \
            USE_PCRE USE_PCRE_JIT USE_PCRE2 USE_PCRE2_JIT USE_QUIC_OPENSSL_COMPAT
 
 # preset all variables for all supported build options among use_opts
@@ -853,6 +854,10 @@ ifneq ($(USE_OT:0=),)
   include addons/ot/Makefile
 endif
 
+ifneq ($(USE_OTEL:0=),)
+  include addons/otel/Makefile
+endif
+
 # better keep this one close to the end, as several libs above may need it
 ifneq ($(USE_DL:0=),)
   DL_LDFLAGS = -ldl
@@ -865,6 +870,7 @@ endif
 ifneq ($(USE_LIBATOMIC:0=),)
   LIBATOMIC_LDFLAGS = -latomic
 endif
+
 
 #### End of the USE_* options handling, any such option that would be added
 #### below could be silently ignored.
